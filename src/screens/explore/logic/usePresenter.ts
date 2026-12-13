@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { searchStore } from '@stores/searchStore/searchStore'
+import { searchStore } from '../stores/searchStore/searchStore'
 import { useShowSearch } from './useShowSearch'
 
 const QUERY_MAX_LENGTH = 100

@@ -1,21 +1,12 @@
-// Столько живёт ответ TVmaze: такой же запрос за это время в TVmaze не уходит.
-const LIFETIME_MS = 5 * 60 * 1000
+import type { CacheEntry } from '../types/cache.ts'
 
-const cache: Record<string, { savedAt: number; value: unknown }> = {}
+// Ответы TVmaze по ключу запроса. Только хранит: свежая ли запись, решает таска readFreshCache.
+const cache: Record<string, CacheEntry> = {}
 
-/** Свежее значение по ключу. Устаревшее стирается, и его как будто нет. */
-export function readCache<Value>(key: string): Value | undefined {
-  const entry = cache[key]
-  if (!entry) return undefined
-
-  if (Date.now() - entry.savedAt > LIFETIME_MS) {
-    delete cache[key]
-    return undefined
-  }
-
-  return entry.value as Value
+export function readCache(key: string): CacheEntry | undefined {
+  return cache[key]
 }
 
-export function writeCache(key: string, value: unknown) {
-  cache[key] = { savedAt: Date.now(), value }
+export function writeCache(key: string, entry: CacheEntry) {
+  cache[key] = entry
 }

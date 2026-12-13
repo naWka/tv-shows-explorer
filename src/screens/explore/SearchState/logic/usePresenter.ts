@@ -1,5 +1,5 @@
 import { texts } from '@locales/index'
-import { searchStore } from '@stores/searchStore/searchStore'
+import { searchStore } from '../../stores/searchStore/searchStore'
 import type { ApiErrorKind } from '@contract/apiError'
 
 type Screen = {
@@ -11,8 +11,8 @@ type Screen = {
 }
 
 export function usePresenter(isLoading: boolean, error: ApiErrorKind | null) {
-  const { query, result, shownQuery } = searchStore
-  const screen = describeScreen({ isLoading, error, query, found: result?.total ?? 0, hasResult: shownQuery !== null })
+  const { query, shown } = searchStore
+  const screen = describeScreen({ isLoading, error, query, found: shown?.result.total ?? 0, hasResult: shown !== null })
 
   return {
     screen,

@@ -11,6 +11,14 @@ Loaded because a presenter or a hook is touched. Layers and placement — `sa-co
   and UI state, drives the environment. No network calls, no server types, no imports from the API.
 - **It calls a task and awaits its outcome,** then decides what to do: show an error, stop the loading,
   go to another screen. A text with a substitution, or one chosen by the outcome, is picked here.
+- **An event calls its tasks right in its handler, one after another**
+  (`onSubmit: () => { saveFilters(); loadOrders() }`), not through handler → state → effect → task.
+  An effect that watches state starts no request; a block appearing is an event, and its effect with
+  no dependencies may. *Why:* the handler shows the whole reaction, and state changed somewhere else
+  cannot start a request by surprise.
+- **An action of one setter call the presenter does itself** (`drawerStore.setIsOpen(true)`); anything
+  longer — two setters, a check, a request — is a task. *Why:* a one-line task is a file that only
+  forwards the call, and a longer action is a use case that another screen may need.
 - **App start is an event too: the root's presenter runs the startup tasks** (restore the session) and
   draws the screens only after them. The entry point only wires modules together (hands the transport
   its token function) and calls no tasks. *Why:* tasks are called from one kind of place, and the entry

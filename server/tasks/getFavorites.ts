@@ -1,11 +1,11 @@
 import type { Show } from '../../contract/show.ts'
-import { findSessionEmail } from '../stores/sessions.ts'
-import { listFavorites } from '../stores/users.ts'
+import { readFavorites } from '../stores/favorites.ts'
+import { readSession } from '../stores/sessions.ts'
 import type { Outcome } from '../types/outcome.ts'
 
 export function getFavorites(token: string | null): Outcome<Show[]> {
-  const email = token && findSessionEmail(token)
+  const email = token && readSession(token)
   if (!email) return { status: 'error', error: 'unauthorized' }
 
-  return { status: 'success', data: listFavorites(email) }
+  return { status: 'success', data: readFavorites(email) ?? [] }
 }

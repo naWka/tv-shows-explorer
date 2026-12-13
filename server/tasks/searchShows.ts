@@ -2,15 +2,16 @@ import type { Show } from '../../contract/show.ts'
 import type { ShowsPage } from '../../contract/showsPage.ts'
 import { ApiError } from '../api/apiError.ts'
 import { getShows } from '../api/tvmaze/getShows.ts'
-import { readCache, writeCache } from '../stores/cache.ts'
+import { writeCache } from '../stores/cache.ts'
 import type { Outcome } from '../types/outcome.ts'
+import { readFreshCache } from './readFreshCache.ts'
 
 const PAGE_SIZE = 3
 
 // Найти шоу по запросу и отдать одну страницу: выдачу берём из кеша или из TVmaze, оставляем шоу жанра, режем по три.
 export async function searchShows(query: string, genre: string | null, page: number): Promise<Outcome<ShowsPage>> {
   const key = `search:${query.toLowerCase()}`
-  let shows = readCache<Show[]>(key)
+  let shows = readFreshCache<Show[]>(key)
 
   if (!shows) {
     try {
@@ -19,7 +20,7 @@ export async function searchShows(query: string, genre: string | null, page: num
       if (error instanceof ApiError) return { status: 'error', error: error.kind }
       throw error
     }
-    writeCache(key, shows)
+    writeCache(key, { savedAt: Date.now(), value: shows })
   }
 
   const found = genre ? shows.filter((show) => show.genres.includes(genre)) : shows

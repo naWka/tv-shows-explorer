@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router'
-import { toastStore } from '@stores/toastStore/toastStore'
+import { toastStore } from '../../../stores/toastStore/toastStore'
 import { hideToast } from '../../../logic/tasks/hideToast'
 
 // Столько сообщение висит на экране: хватает прочитать строку с названием шоу.

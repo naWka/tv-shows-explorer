@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { texts } from '@locales/index'
-import { searchStore } from '@stores/searchStore/searchStore'
+import { searchStore } from '../../stores/searchStore/searchStore'
 import type { Show } from '@contract/show'
 import type { ShowsPage } from '@contract/showsPage'
 import { useFavoriteToggle } from '../../logic/useFavoriteToggle'
@@ -13,8 +13,9 @@ export function usePresenter(
   onGenreSelect: (genre: string | null) => void,
   onPageSelect: (page: number) => void,
 ) {
-  const { resultId, isResultNew } = searchStore
-  const { shows, page, pageCount, offset, found, total, genre, genres } = searchStore.result ?? NO_RESULT
+  const { resultId, shown } = searchStore
+  const isResultNew = shown?.isNew ?? false
+  const { shows, page, pageCount, offset, found, total, genre, genres } = shown?.result ?? NO_RESULT
   const listRef = useRef<HTMLUListElement>(null)
   const favorite = useFavoriteToggle()
 

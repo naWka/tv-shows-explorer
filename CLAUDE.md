@@ -20,6 +20,7 @@ TVmaze:
 - `PUT /api/favorites/<id>` и `DELETE /api/favorites/<id>` — добавить и убрать; оба отдают обновлённый список.
 - `POST /api/session` с телом `{ email }` — вход: отдаёт `{ email, token }`, token — случайный ключ сессии.
 - `DELETE /api/session` — выход: сервер забывает ключ из заголовка.
+- `GET /api/flags/<имя>?value=<значение>` — поменять фича-флаг прямо из адресной строки браузера: ДЗ 4 просит именно `GET`. Отдаёт все флаги с текущими значениями.
 - Кто зовёт, сайт сообщает заголовком `Authorization: Bearer <token>`.
 
 ## Неделя 1 — задание
@@ -44,6 +45,13 @@ TVmaze:
 2. Избранное у каждого пользователя своё. Гость ищет и смотрит шоу, но в избранное не добавляет. Вышел и вошёл под тем же email — прежний список на месте. Хранение на сервере, по-прежнему в обычных объектах в памяти, без базы данных.
 3. Обновить правила под третью лекцию (направление зависимостей, инверсия, контракты): где живёт логика входа, как сайт говорит с сервером, кто за что отвечает.
 
+## Неделя 4 — задание
+
+1. Механизм фича-флагов на сервере — для любого числа флагов, а не только для карточек. Отдельный `GET`-адрес меняет значение флага прямо из адресной строки браузера.
+2. Первый флаг переключает дизайн карточек шоу. Новый дизайн свободный: цель — архитектура, а не идеальная картинка.
+3. Флаг сменился — карточки меняются у всех, кто сейчас на сайте, без перезагрузки страницы.
+4. Абстракция `libs`: интеграция со сторонним (браузерные API, наш сервер, SDK) уезжает в модули `src/libs/`. Не только флаги — посмотреть, где ещё она разделит ответственность.
+
 ## Как работаем
 
 - Код и правила пишет Claude. Павел принимает архитектурные решения и ревьюит.
@@ -65,7 +73,7 @@ TVmaze:
 
 The project level of the rules (core — `.claude/rules/sa-*.md`, platform — `.claude/rules/platform-*.md`).
 
-- **Folders.** Screens — `src/screens/<name>/`. A component's logic sits in its `logic/`: `usePresenter.ts`, hooks `use<Name>.ts`, tasks `tasks/<verb>.ts`; `logic/` appears with the first logic file. Stores — `src/stores/<name>/<name>.ts`; API methods — `src/api/<entity>/<method>.ts`, transport — `src/api/client.ts`, the API error — `ApiError`; own types — `src/types/`; types shared with the server — `contract/`.
+- **Folders.** Screens — `src/screens/<name>/`. A component's logic sits in its `logic/`: `usePresenter.ts`, hooks `use<Name>.ts`, tasks `tasks/<verb>.ts`; `logic/` appears with the first logic file. Stores — `stores/<name>/<name>.ts`: a screen's own in `src/screens/<name>/stores/`, shared by screens in `src/stores/`; API methods — `src/api/<entity>/<method>.ts`, transport — `src/api/client.ts`, the API error — `ApiError`; own types — `src/types/`; types shared with the server — `contract/`.
 - **Pages — react-router.** `src/app/App.tsx` maps addresses to screens: `/` — search, `/login` — login. A presenter moves between them with `useNavigate`. Vercel answers every address outside `/api` with `index.html` (`vercel.json`), otherwise reloading `/login` gives 404.
 - **The session survives a reload in `localStorage`.** Only session tasks touch it: `rememberSession` and `forgetSession` in `src/tasks/session/`, `restoreSession` — the root's startup task in `src/app/logic/tasks/`.
 - **Who is calling — `Authorization: Bearer <token>`.** The token lives in `userStore` next to the email; `src/main.tsx` passes `() => userStore.token` to `setAuthToken` from `src/api/client.ts` once at startup.
@@ -75,7 +83,7 @@ The project level of the rules (core — `.claude/rules/sa-*.md`, platform — `
 - **Styles — CSS Modules:** `<Name>/<Name>.module.css`, imported as `import s from './<Name>.module.css'`. Global ones — `src/styles/tokens.css` (tokens) and `global.css` (reset).
 - **Aliases:** `@ui-kit/`, `@components/`, `@tasks/`, `@stores/`, `@api/`, `@libs/`, `@app-types/` (the `types/` folder: the name `@types` is taken by npm packages), `@locales/`, `@contract/`. Set in `paths` in `tsconfig.app.json`, Vite reads them from there (`resolve.tsconfigPaths`); a new layer in `src/` is a new line in `paths`.
 - **Server code imports only by relative paths with the `.ts` extension.** Vercel does not resolve `tsconfig` aliases in server code: a function with an alias fails on its first request.
-- **The server is one Express app;** Vercel runs it as one function through `api/index.ts`, which holds only a re-export. No separate function files per route: one function has one memory, so search, sessions and favorites see the same `cache`, `sessions` and `users`.
+- **The server is one Express app;** Vercel runs it as one function through `api/index.ts`, which holds only a re-export. No separate function files per route: one function has one memory, so search, sessions and favorites see the same `cache`, `sessions` and `favorites`.
 - **Site and server are one Vercel project with one address.** The site calls the server by the relative path `/api/…`; no full address and no CORS settings in code; a push to `main` deploys both. Locally Node runs the server (`node --watch`), and the site reaches it through the Vite proxy.
 - **No Russian words in code outside `locales/`,** except comments, the app name and symbols (`№`, `★`, `CH`).
 - **`npm run lint` checks:** 120 lines in `.ts`/`.tsx` (`max-lines` in oxlint), in `.css` and in `.claude/rules/*.md` (`scripts/check-lines.mjs`); tags outside ui-kit (`scripts/check-raw-tags.mjs`).

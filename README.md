@@ -23,7 +23,7 @@ npm run lint    # oxlint + проверки размера файлов и те�
 
 Гость ищет и смотрит шоу; звёздочка у него показывает сообщение с кнопкой «Войти». Вышел и вошёл под тем же email — прежний список на месте.
 
-Кеш, сессии и пользователи с избранным лежат в памяти сервера, в обычных объектах, без базы. Локально они живут, пока работает сервер. На Vercel память обнуляется примерно через 5 минут без запросов и при каждом деплое: сайт скажет «Вход истёк», войти можно снова, но список будет пустой.
+Кеш, сессии и избранное лежат в памяти сервера, в обычных объектах, без базы. Локально они живут, пока работает сервер. На Vercel память обнуляется примерно через 5 минут без запросов и при каждом деплое: сайт скажет «Вход истёк», войти можно снова, но список будет пустой.
 
 ## Структура
 
@@ -36,7 +36,7 @@ server/
   routes/                    маршруты: разбирают запрос и достают ключ сессии, вызывают таску, выбирают код ответа
   tasks/                     таски: searchShows, logIn, logOut, addFavorite, removeFavorite, getFavorites
   api/tvmaze/                транспорт и методы API TVmaze, перевод ответа в Show
-  stores/                    данные в памяти: cache.ts, sessions.ts (ключ → email), users.ts (email → избранное)
+  stores/                    данные в памяти: cache.ts, sessions.ts (ключ → email), favorites.ts (email → избранное)
 src/
   ui-kit/                    атомы без логики и предметной области: Text, Button, Input, Link,
                              Image, Icon, Chip, Dialog, LiveStatus
@@ -53,8 +53,9 @@ src/
       SearchResults/         жанры, карточки, пагинация
       Favorites/             кнопка со счётчиком и боковая панель со списком
       components/Toast/      сообщение, нужное и экрану, и панели избранного
+      stores/                сторы только этого экрана: searchStore (выдача), toastStore (сообщение)
   tasks/session/             таски сессии, нужные двум экранам: rememberSession, forgetSession
-  stores/                    сторы MobX: searchStore, favoritesStore, toastStore, userStore (email и ключ)
+  stores/                    сторы MobX, нужные двум экранам: favoritesStore, userStore (email и ключ)
   api/                       транспорт (client.ts, сам ставит заголовок Authorization) и методы API нашего сервера
   types/                     свои типы сайта: исходы тасок
   locales/                   все тексты интерфейса: ru.ts, а index.ts отдаёт выбранный язык
@@ -85,7 +86,7 @@ View — только разметка. Презентер вызывает та
 
 ```
 вход:     форма → usePresenter → таска logIn → POST /api/session { email }
-          сервер: маршрут → таска logIn → users[email] (создаёт при первом входе), sessions[token] = email
+          сервер: маршрут → таска logIn → sessions[token] = email; избранное лежит по email и находится само
           ответ { email, token } → userStore + localStorage
 
 дальше:   каждый запрос сайта несёт Authorization: Bearer <token>

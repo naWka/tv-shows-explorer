@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { searchStore } from '@stores/searchStore/searchStore'
+import { searchStore } from '../stores/searchStore/searchStore'
 import type { ApiErrorKind } from '@contract/apiError'
 import type { ShowSearchRequest } from '@app-types/showSearch'
 import { clearSearch } from './tasks/clearSearch'
@@ -46,8 +46,8 @@ export function useShowSearch() {
   // Жанр и страницу меняют у выдачи, которая на экране. Если уже ждём выдачу по другому запросу, клик опоздал:
   // эти карточки вот-вот сменятся.
   const refine = (genre: string | null, page: number) => {
-    const query = searchStore.shownQuery
-    if (query === null || (pending.current && pending.current.query !== query)) return
+    const query = searchStore.shown?.query
+    if (query === undefined || (pending.current && pending.current.query !== query)) return
 
     void run({ query, genre, page })
   }
@@ -79,7 +79,7 @@ export function useShowSearch() {
       // Стёрли букву и вернули её до конца паузы: запрос ещё не ушёл, на экране выдача по этому же запросу —
       // оставляем всё как есть, вместе с жанром и страницей. Если экран уже приглушён, вернуть его может
       // только новая выдача.
-      if (query === searchStore.shownQuery && !isLoading) return
+      if (query === searchStore.shown?.query && !isLoading) return
 
       // После пустой выдачи шлём как обычно: TVmaze ищет по целым словам, «girls t» даёт 0, а «girls trip» — 3 шоу.
       const request = { query, genre: null, page: 1 }
@@ -91,7 +91,7 @@ export function useShowSearch() {
       refine(genre, 1)
     },
     selectPage(page: number) {
-      refine(searchStore.result?.genre ?? null, page)
+      refine(searchStore.shown?.result.genre ?? null, page)
     },
     retry() {
       if (last.current) void run(last.current)

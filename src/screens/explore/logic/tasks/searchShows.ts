@@ -1,6 +1,6 @@
 import { ApiError } from '@api/apiError'
 import { getShowsPage } from '@api/shows/getShowsPage'
-import { searchStore } from '@stores/searchStore/searchStore'
+import { searchStore } from '../../stores/searchStore/searchStore'
 import type { ShowSearchOutcome, ShowSearchRequest } from '@app-types/showSearch'
 import { clearSearch } from './clearSearch'
 
@@ -11,10 +11,8 @@ export async function searchShows(request: ShowSearchRequest, signal: AbortSigna
     if (signal.aborted) return { status: 'cancelled' }
 
     // Новая выдача — та, что пришла по другому запросу. Другая страница или жанр того же запроса — та же выдача.
-    const isNew = request.query !== searchStore.shownQuery
-    searchStore.setResult(result)
-    searchStore.setShownQuery(request.query)
-    searchStore.setIsResultNew(isNew)
+    const isNew = request.query !== searchStore.shown?.query
+    searchStore.setShown({ result, query: request.query, isNew })
     if (isNew) searchStore.setResultId(searchStore.resultId + 1)
     return { status: 'success' }
   } catch (error) {
