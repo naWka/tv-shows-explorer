@@ -1,5 +1,5 @@
-import { ApiError } from '@api/apiError'
-import { postSession } from '@api/session/postSession'
+import { ApiError } from '@libs/api/core/apiError'
+import { postSession } from '@libs/api/adapters/session/postSession'
 import { rememberSession } from '@tasks/session/rememberSession'
 import type { LogInOutcome } from '@app-types/session'
 

@@ -1,4 +1,4 @@
-import { ApiError } from '@api/apiError'
+import { ApiError } from './apiError'
 import type { ApiErrorBody, ApiErrorKind } from '@contract/apiError'
 
 type RequestOptions = {

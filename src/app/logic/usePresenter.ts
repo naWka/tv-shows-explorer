@@ -8,7 +8,7 @@ export function usePresenter() {
 
   useLayoutEffect(() => {
     restoreSession()
-    // Намеренно: вход читается из localStorage до первого кадра, и только потом рисуются экраны.
+    // Намеренно: вход читается из хранилища до первого кадра, и только потом рисуются экраны.
     // oxlint-disable-next-line react/set-state-in-effect
     setIsReady(true)
   }, [])

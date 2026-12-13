@@ -6,9 +6,9 @@ paths:
 
 Loaded because a task is touched. Layers and placement — `sa-core.md`.
 
-A task is one use case end to end: it calls API methods, decides what to put into which stores (it
-may work with any of them) and returns an outcome. No React, no network calls, no server response
-format, no UI texts.
+A task is one use case end to end: it calls `libs` modules (the server among them), decides what to
+put into which stores (it may work with any of them) and returns an outcome. No React, no network
+calls, no server response format, no UI texts.
 
 - **Design a task from its call:** first write how the presenter calls it and what it gets back
   (`const outcome = await loadOrders({ query })`), then the implementation. *Why:* the interface is
@@ -32,7 +32,7 @@ type CreateOrderOutcome = { status: 'success' } | { status: 'cancelled' } | { st
   nothing to fail at, and an outcome nobody reads is noise.
 - **The server no longer knows the caller (`unauthorized`) — the task that got it forgets the session
   itself** (calls the shared `forgetSession`) and returns the reason; the presenter picks the text.
-  Nobody catches it for everyone. *Why:* the whole path is visible in the task, and the transport stays
-  without behaviour.
+  Nobody catches it for everyone. *Why:* the whole path is visible in the task, and the server's core
+  stays without behaviour.
 - **A task's name is a verb:** `createOrder` — "place an order". Inside it may be split into parts and
   call other tasks; from outside it is one call.

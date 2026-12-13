@@ -10,11 +10,11 @@ Simple Architecture on a site with its own server in one repository. The core is
 - **Three folders: `src/` — the site, `server/` — the server, `contract/` — the types between them.**
   The site does not import `server/`, the server does not import `src/`; shared types live only in
   `contract/`. *Why:* change a field of a response — the site will not build until it is fixed.
-- **The same chain: route → task → API and stores.** A route (`routes/`) parses the request, calls one
-  task and picks the response code by its outcome — like a presenter. A task (`tasks/`) knows nothing
-  of `req`, `res` and `fetch`. `api/<service>/` hides a foreign API's format. `stores/` — data, reached
-  only through the store's functions (next rule). *Why:* the same words on the site and on the
-  server, and the business logic does not depend on the framework.
+- **The same chain: route → task → `libs` and stores.** A route (`routes/`) parses the request, calls
+  one task and picks the response code by its outcome — like a presenter. A task (`tasks/`) knows
+  nothing of `req`, `res` and `fetch`. `libs/<service>/` hides a foreign service's format. `stores/` —
+  data, reached only through the store's functions (next rule). *Why:* the same words on the site and
+  on the server, and the business logic does not depend on the framework.
 - **A server store is a database, as on the site (`sa-store.md`):** an object in memory and functions
   that read, write and delete by key, nothing else. Whether to add, in what order, how long a value
   lives, what the key is — a task decides. *Why:* a check inside a store is business logic that no task

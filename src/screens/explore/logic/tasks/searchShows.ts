@@ -1,5 +1,5 @@
-import { ApiError } from '@api/apiError'
-import { getShowsPage } from '@api/shows/getShowsPage'
+import { ApiError } from '@libs/api/core/apiError'
+import { getShowsPage } from '@libs/api/adapters/shows/getShowsPage'
 import { searchStore } from '../../stores/searchStore/searchStore'
 import type { ShowSearchOutcome, ShowSearchRequest } from '@app-types/showSearch'
 import { clearSearch } from './clearSearch'

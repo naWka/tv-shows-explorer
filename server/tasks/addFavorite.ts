@@ -1,6 +1,6 @@
 import type { Show } from '../../contract/show.ts'
-import { ApiError } from '../api/apiError.ts'
-import { getShow } from '../api/tvmaze/getShow.ts'
+import { ApiError } from '../libs/tvmaze/core/apiError.ts'
+import { getShow } from '../libs/tvmaze/adapters/getShow.ts'
 import { writeCache } from '../stores/cache.ts'
 import { readFavorites, writeFavorites } from '../stores/favorites.ts'
 import { readSession } from '../stores/sessions.ts'

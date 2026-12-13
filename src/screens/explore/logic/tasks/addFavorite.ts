@@ -1,5 +1,5 @@
-import { ApiError } from '@api/apiError'
-import { putFavorite } from '@api/favorites/putFavorite'
+import { ApiError } from '@libs/api/core/apiError'
+import { putFavorite } from '@libs/api/adapters/favorites/putFavorite'
 import { favoritesStore } from '@stores/favoritesStore/favoritesStore'
 import { forgetSession } from '@tasks/session/forgetSession'
 import type { FavoritesOutcome } from '@app-types/favorites'

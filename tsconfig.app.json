@@ -22,7 +22,6 @@
       "@components/*": ["./src/components/*"],
       "@tasks/*": ["./src/tasks/*"],
       "@stores/*": ["./src/stores/*"],
-      "@api/*": ["./src/api/*"],
       "@libs/*": ["./src/libs/*"],
       "@app-types/*": ["./src/types/*"],
       "@locales/*": ["./src/locales/*"],

@@ -1,4 +1,4 @@
-import { requestJson } from '@api/client'
+import { requestJson } from '../../core/client'
 import type { Session } from '@contract/session'
 
 export async function postSession(email: string): Promise<Session> {

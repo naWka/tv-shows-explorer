@@ -1,6 +1,9 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
-import { addCallback } from '../core'
+import { addCallback } from '../core/callback'
 import type { Callback, Key, WrappedCallback } from '../types'
+
+// Клавиатура приложения: одно нажатие — один обработчик, тот, что подписался последним (стек на каждую клавишу).
+// core — без React, adapters — под React. Устройство — курс Keyboard Solution, части 3 и 4.
 
 type Props = {
   key: Key

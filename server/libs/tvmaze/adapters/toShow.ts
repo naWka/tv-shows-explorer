@@ -1,6 +1,6 @@
 import { parse } from 'node-html-parser'
-import type { Show } from '../../../contract/show.ts'
-import type { TvmazeSearchItem, TvmazeShow } from './types.ts'
+import type { Show } from '../../../../contract/show.ts'
+import type { TvmazeSearchItem, TvmazeShow } from '../types.ts'
 
 export function toShows(items: TvmazeSearchItem[]): Show[] {
   const seen = new Set<number>()

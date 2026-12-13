@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { useKeyboard } from '@libs/keyboardManager/adapters/useKeyboard'
 import { texts } from '@locales/index'
 import { favoritesStore } from '@stores/favoritesStore/favoritesStore'
 import { userStore } from '@stores/userStore/userStore'
@@ -27,6 +28,17 @@ export function usePresenter() {
       }
     })
   }, [])
+
+  // Esc закрывает открытую панель. Подписка есть, только пока панель открыта, и при открытии встаёт наверх стека.
+  // preventDefault: иначе <dialog> закрылся бы по Esc ещё и сам, вторым путём.
+  useKeyboard({
+    key: 'Escape',
+    disabled: !isOpen,
+    callback: (event) => {
+      event.preventDefault()
+      setIsOpen(false)
+    },
+  })
 
   return {
     count: shows.length,

@@ -15,7 +15,7 @@ Loaded because a store is touched. Layers and placement — `sa-core.md`.
   pulls in imports of other stores, and sooner or later two stores import each other.
 - **A store holds only source data that several places need** (the current user). Data one component
   needs stays in its presenter: the task returns it in the outcome. No logic, no imports of tasks, the
-  API or other stores, no derived data, no loading flags.
+  server's `libs` module or other stores, no derived data, no loading flags.
 - **A store lives next to whoever uses it,** like any code: one screen's store in that screen's
   `stores/`, a store of two screens at the source root (`sa-core.md`). It outlives the screen: if the
   screen must open empty again, a task clears it. *Why:* the root holds only what the whole app needs.

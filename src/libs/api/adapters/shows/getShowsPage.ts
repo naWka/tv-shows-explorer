@@ -1,4 +1,4 @@
-import { requestJson } from '@api/client'
+import { requestJson } from '../../core/client'
 import type { ShowsPage } from '@contract/showsPage'
 
 export async function getShowsPage(

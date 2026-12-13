@@ -1,5 +1,5 @@
-import type { ApiErrorKind } from '../../../contract/apiError.ts'
-import { ApiError } from '../apiError.ts'
+import type { ApiErrorKind } from '../../../../contract/apiError.ts'
+import { ApiError } from './apiError.ts'
 
 const BASE_URL = 'https://api.tvmaze.com'
 

@@ -1,4 +1,4 @@
-import { deleteSession } from '@api/session/deleteSession'
+import { deleteSession } from '@libs/api/adapters/session/deleteSession'
 import { forgetSession } from '@tasks/session/forgetSession'
 
 // Выйти: сервер забывает ключ, сайт забывает вход. Сначала сервер: запросу нужен ключ.

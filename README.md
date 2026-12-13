@@ -35,7 +35,7 @@ server/
   listen.ts                  локальный запуск
   routes/                    маршруты: разбирают запрос и достают ключ сессии, вызывают таску, выбирают код ответа
   tasks/                     таски: searchShows, logIn, logOut, addFavorite, removeFavorite, getFavorites
-  api/tvmaze/                транспорт и методы API TVmaze, перевод ответа в Show
+  libs/tvmaze/               модуль TVmaze: core/ — транспорт и ошибка, adapters/ — запросы и перевод ответа в Show
   stores/                    данные в памяти: cache.ts, sessions.ts (ключ → email), favorites.ts (email → избранное)
 src/
   ui-kit/                    атомы без логики и предметной области: Text, Button, Input, Link,
@@ -56,7 +56,10 @@ src/
       stores/                сторы только этого экрана: searchStore (выдача), toastStore (сообщение)
   tasks/session/             таски сессии, нужные двум экранам: rememberSession, forgetSession
   stores/                    сторы MobX, нужные двум экранам: favoritesStore, userStore (email и ключ)
-  api/                       транспорт (client.ts, сам ставит заголовок Authorization) и методы API нашего сервера
+  libs/                      чужое за модулями: ядро core/ всегда, adapters/ — когда нужна своя форма.
+                             api/ — наш сервер (core/client.ts сам ставит заголовок Authorization,
+                             adapters/ — по файлу на запрос), storage/ — хранилище браузера,
+                             keyboardManager/ — клавиатура (Esc закрывает панель и очищает поиск)
   types/                     свои типы сайта: исходы тасок
   locales/                   все тексты интерфейса: ru.ts, а index.ts отдаёт выбранный язык
   styles/                    tokens.css (цвета, шрифты, отступы) и global.css
@@ -69,16 +72,16 @@ scripts/                     проверки для npm run lint и ux-shots.mj
 ## Как идёт поиск
 
 ```
-сайт:    view → usePresenter → таска → src/api ──────┐
+сайт:    view → usePresenter → таска → src/libs/api ─┐
               ↑ исход          ↓ страница выдачи     │  GET /api/shows?q=…&genre=…&page=…
               └────────── searchStore → view         │
                                                      ▼
-сервер:  маршрут → таска → server/api/tvmaze → TVmaze
+сервер:  маршрут → таска → server/libs/tvmaze → TVmaze
                      ↓↑
               stores/cache (5 минут)
 ```
 
-View — только разметка. Презентер вызывает таску и ждёт её исход: загрузку и ошибку он держит у себя. Таска кладёт пришедшую страницу в стор; стор только хранит, в сеть не ходит. На сервере цепочка та же: маршрут вызывает таску, таска берёт выдачу из кеша или из TVmaze, фильтрует и режет на страницы. Формат TVmaze виден только в `server/api/tvmaze/`.
+View — только разметка. Презентер вызывает таску и ждёт её исход: загрузку и ошибку он держит у себя. Таска кладёт пришедшую страницу в стор; стор только хранит, в сеть не ходит. На сервере цепочка та же: маршрут вызывает таску, таска берёт выдачу из кеша или из TVmaze, фильтрует и режет на страницы. Формат TVmaze виден только в `server/libs/tvmaze/`.
 
 Избранное идёт тем же путём: звёздочка → презентер блока → таска → `PUT` или `DELETE /api/favorites/<id>` → сервер находит пользователя по ключу сессии, сохраняет шоу и отдаёт обновлённый список → `favoritesStore`.
 
@@ -87,7 +90,7 @@ View — только разметка. Презентер вызывает та
 ```
 вход:     форма → usePresenter → таска logIn → POST /api/session { email }
           сервер: маршрут → таска logIn → sessions[token] = email; избранное лежит по email и находится само
-          ответ { email, token } → userStore + localStorage
+          ответ { email, token } → userStore + хранилище (src/libs/storage)
 
 дальше:   каждый запрос сайта несёт Authorization: Bearer <token>
           сервер: маршрут достаёт ключ → таска ищет сессию → нет сессии — 401
@@ -95,6 +98,6 @@ View — только разметка. Презентер вызывает та
 
 Ключ сессии — случайная строка, выход стирает её на сервере. Транспорт берёт ключ через функцию, которую `main.tsx` передаёт ему при старте: о сторах он не знает. Получила таска 401 — она сама забывает сессию, а презентер показывает «Вход истёк».
 
-Слои сайта импортируются через алиасы: `@ui-kit/`, `@components/`, `@tasks/`, `@stores/`, `@api/`, `@app-types/`, `@locales/`, `@contract/`. В коде сервера импорты только относительные.
+Слои сайта импортируются через алиасы: `@ui-kit/`, `@components/`, `@tasks/`, `@stores/`, `@libs/`, `@app-types/`, `@locales/`, `@contract/`. В коде сервера импорты только относительные.
 
 Все правила с объяснениями — в [.claude/rules/](.claude/rules/), по-английски, в три уровня: ядро Simple Architecture для любого проекта (`sa-*.md`, по файлу на слой), платформа (`platform-web.md`, `platform-server.md`) и проект — раздел «Project» в [CLAUDE.md](CLAUDE.md).

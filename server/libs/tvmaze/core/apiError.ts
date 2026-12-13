@@ -1,4 +1,4 @@
-import type { ApiErrorKind } from '../../contract/apiError.ts'
+import type { ApiErrorKind } from '../../../../contract/apiError.ts'
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind

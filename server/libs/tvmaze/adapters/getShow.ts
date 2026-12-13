@@ -1,8 +1,8 @@
-import type { Show } from '../../../contract/show.ts'
-import { ApiError } from '../apiError.ts'
-import { getJson } from './client.ts'
+import type { Show } from '../../../../contract/show.ts'
+import { ApiError } from '../core/apiError.ts'
+import { getJson } from '../core/client.ts'
 import { toShow } from './toShow.ts'
-import type { TvmazeShow } from './types.ts'
+import type { TvmazeShow } from '../types.ts'
 
 export async function getShow(id: number): Promise<Show> {
   const data = await getJson(`/shows/${id}`)
